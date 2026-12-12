@@ -465,9 +465,7 @@ const styles = StyleSheet.create({
   sliderTrackContainer: {
     height: 22,
     justifyContent: 'center',
-    // @ts-ignore
-    cursor: 'pointer',
-    touchAction: 'none',
+    ...(Platform.OS === 'web' ? ({ cursor: 'pointer', touchAction: 'none' } as any) : {}),
   },
   sliderTrackBg: {
     width: '100%',
