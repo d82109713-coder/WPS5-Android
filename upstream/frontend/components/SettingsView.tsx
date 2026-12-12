@@ -1572,7 +1572,7 @@ export default function SettingsView({
                     {item.id === 'users_and_accounts' && userAvatarUri ? (
                       <Image
                         source={resolveImageSource(userAvatarUri)}
-                        style={styles.mainMenuUserAvatar}
+                        style={styles.mainMenuUserAvatar as any}
                       />
                     ) : (
                       <Ionicons
@@ -2784,7 +2784,7 @@ export default function SettingsView({
                           {isCardFocused && <SpinningBorderSettings size={s(220)} spread={1} borderRadius={0} />}
                           <Image
                             source={resolveImageSource(post.previewImage)}
-                            style={styles.mediaThumbLarge}
+                            style={styles.mediaThumbLarge as any}
                             contentFit="cover"
                           />
                           {isDownloadingThis && (
@@ -3112,7 +3112,7 @@ export default function SettingsView({
                 <View style={styles.systemBannerContainer}>
                   <Image
                     source={require('@/assets/banner/BannerWps5.png')}
-                    style={styles.systemBannerImage}
+                    style={styles.systemBannerImage as any}
                     contentFit="cover"
                   />
                   <Text style={styles.systemBannerTitle}>WPS5</Text>
@@ -3747,7 +3747,7 @@ const createStyles = (s: ScaleFn) => StyleSheet.create({
 
     height: s(37),
     //maxWidth: 340,
-    position: 'fixed',
+    position: Platform.OS === 'web' ? 'fixed' as any : 'absolute',
     right: s(20),
     bottom: s(20),
     paddingHorizontal: s(22),
