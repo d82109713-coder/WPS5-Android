@@ -10,7 +10,13 @@
     "android": {
       "package": "com.david.wps5mobile",
       "edgeToEdgeEnabled": true,
-      "softwareKeyboardLayoutMode": "pan"
+      "softwareKeyboardLayoutMode": "pan",
+      "adaptiveIcon": {
+        "foregroundImage": "./upstream/frontend/assets/images/android-icon-foreground.png",
+        "backgroundImage": "./upstream/frontend/assets/images/android-icon-background.png",
+        "monochromeImage": "./upstream/frontend/assets/images/android-icon-monochrome.png",
+        "backgroundColor": "#101014"
+      }
     },
     "plugins": [
       "expo-router",
@@ -20,6 +26,12 @@
     ],
     "experiments": {
       "typedRoutes": true
+    },
+    "icon": "./upstream/frontend/assets/images/icon.png",
+    "splash": {
+      "image": "./upstream/frontend/assets/images/splash-icon.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#101014"
     }
   }
 }
