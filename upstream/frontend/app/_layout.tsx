@@ -549,9 +549,11 @@ function RootLayoutInner() {
   if (isOverlayMode) {
     return (
       <View style={{ flex: 1, backgroundColor: 'transparent' }}>
-        <style dangerouslySetInnerHTML={{
-          __html: GLOBAL_CSS_FONTS + OVERLAY_CSS_TRANSPARENT
-        }} />
+        {Platform.OS === 'web' && (
+          <style dangerouslySetInnerHTML={{
+            __html: GLOBAL_CSS_FONTS + OVERLAY_CSS_TRANSPARENT
+          }} />
+        )}
         <OverlayScreen />
       </View>
     );
@@ -586,9 +588,11 @@ function RootLayoutInner() {
     <UserContext.Provider value={userContextValue}>
       <CollectionsProvider>
         <WPSThemeProvider>
-          <style dangerouslySetInnerHTML={{
-            __html: GLOBAL_CSS_FONTS
-          }} />
+          {Platform.OS === 'web' && (
+            <style dangerouslySetInnerHTML={{
+              __html: GLOBAL_CSS_FONTS
+            }} />
+          )}
           <View style={{ flex: 1, backgroundColor: activeUser ? 'transparent' : '#000' }}>
             {activeUser && (
               <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
