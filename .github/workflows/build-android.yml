@@ -18,6 +18,8 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Install project dependencies and restore assets
+        run: npm install
       - name: Start EAS Android APK build
         env:
           EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
