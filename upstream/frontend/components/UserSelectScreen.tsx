@@ -270,7 +270,8 @@ export default function UserSelectScreen({ onUserSelected, inputEnabled = true }
     } else if (node && typeof node.measureInWindow === 'function') {
       node.measureInWindow((x: number, y: number, w: number) => place(x + w + 10, y + 30));
     } else {
-      place(window.innerWidth / 2 + 120, window.innerHeight / 2 - 80);
+      const { width, height } = Dimensions.get('window');
+      place(width / 2 + 120, height / 2 - 80);
     }
   };
 
