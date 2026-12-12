@@ -14,7 +14,9 @@ This branch preserves the upstream WPS5 source under `upstream/frontend/` while 
 - Android package ID: `com.david.wps5mobile`.
 
 ## Not yet APK-ready
-- The upstream screen tree still calls `window.electronAPI` in many places. Those calls need Android implementations or guarded Android fallbacks. The initial Android library load/save/launch path is not a replacement for every Electron feature.
+- The upstream screen tree still calls `window.electronAPI` in many places. Those calls need Android implementations or guarded Android fallbacks.
+- `scripts/sync-upstream-assets.js` now restores the original 337-file asset tree during `npm install` / EAS dependency installation. The upstream asset set is approximately 226 MB, so the cloud build must complete this download before Metro bundling.
+- Core app fonts, launcher imagery, and several key navigation images have also been copied into the repository's upstream asset tree. The initial Android library load/save/launch path is not a replacement for every Electron feature.
 - Windows/Steam/EXE installation and launch flows cannot be carried over literally to Android. Android app discovery, package launch, document access, and APK installation need Android-native equivalents and appropriate platform permissions.
 - Binary assets are restored by a build-time synchronizer, but that synchronizer has not yet completed a CI run; asset availability and download size still need validation.
 - The original app's complete dependency graph has not yet passed the new CI type-check or an Android build.
