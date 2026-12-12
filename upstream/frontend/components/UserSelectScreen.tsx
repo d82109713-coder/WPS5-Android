@@ -2,6 +2,7 @@ import { ResizeMode } from '@/components/AppVideo';
 import { useTranslation } from '@/contexts/LanguageContext';
 import { toastService } from '@/services/toastService';
 import { Ionicons } from '@expo/vector-icons';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Image } from 'expo-image';
 import React, { useEffect, useRef, useState } from 'react';
 import {
@@ -172,6 +173,7 @@ export default function UserSelectScreen({ onUserSelected, inputEnabled = true }
   // esta versión antigua ganaría por orden de inserción y volvería a
   // animar propiedades de layout en cada frame.
   useEffect(() => {
+    if (Platform.OS !== 'web' || typeof document === 'undefined') return;
     const style = document.createElement('style');
     style.textContent = `
       @keyframes wps5UserPulse {
@@ -200,7 +202,9 @@ export default function UserSelectScreen({ onUserSelected, inputEnabled = true }
             // que el video de boot/suspend desaparezca al reiniciar la app
             // compilada, especialmente cuando el idioma es el por defecto ('en')
             // y nunca se disparó un changeLanguage previo que guardara la DB.
-            const saved = localStorage.getItem('console_users');
+            const saved = Platform.OS === 'web'
+        ? localStorage.getItem('console_users')
+        : await AsyncStorage.getItem('console_users');
             let finalUsers = dbUsers;
             if (saved) {
               try {
@@ -235,7 +239,11 @@ export default function UserSelectScreen({ onUserSelected, inputEnabled = true }
         setUsers(parsed);
         if (parsed.length > 0) setHoveredId(parsed[0].id);
       } else {
-        localStorage.setItem('console_users', JSON.stringify(DEFAULT_USERS));
+        if (Platform.OS === 'web') {
+          localStorage.setItem('console_users', JSON.stringify(DEFAULT_USERS));
+        } else {
+          await AsyncStorage.setItem('console_users', JSON.stringify(DEFAULT_USERS));
+        }
         setUsers(DEFAULT_USERS);
         setHoveredId(DEFAULT_USERS[0].id);
         if (Platform.OS === 'web' && (window as any).electronAPI) {
