@@ -12,6 +12,7 @@ on:
       - 'tsconfig.json'
       - 'babel.config.js'
       - 'scripts/**'
+      - '.github/workflows/**'
       - 'upstream/frontend/**'
 
 jobs:
@@ -26,7 +27,6 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: npm
       - name: Install dependencies and restore upstream assets
         run: npm install
       - name: Validate Expo configuration
