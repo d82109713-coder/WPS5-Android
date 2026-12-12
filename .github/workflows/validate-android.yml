@@ -1,0 +1,33 @@
+name: Android port validation
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - android-adaptation
+    paths:
+      - 'package.json'
+      - 'app.json'
+      - 'eas.json'
+      - 'tsconfig.json'
+      - 'babel.config.js'
+      - 'scripts/**'
+      - 'upstream/frontend/**'
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install dependencies and restore upstream assets
+        run: npm install
+      - name: Validate Expo configuration
+        run: npx expo config --type public
+      - name: Type-check TypeScript
+        run: npx tsc --noEmit
