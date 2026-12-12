@@ -1301,8 +1301,8 @@ export default function ConsoleHome() {
     const startInterfaceAudio = () => {
       soundService.playBackground();
     };
-    const splashDone =
-      typeof window === 'undefined' || (window as any).WPS5_SPLASH_DONE === true;
+    const isWeb = Platform.OS === 'web' && typeof window !== 'undefined';
+    const splashDone = !isWeb || (window as any).WPS5_SPLASH_DONE === true;
     let stopSplashListener: (() => void) | undefined;
     if (splashDone) {
       startInterfaceAudio();
