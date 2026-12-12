@@ -1,5 +1,6 @@
 {
   "expo": {
+    "owner": "davidksnejcs-team",
     "name": "WPS5 Mobile",
     "slug": "wps5-mobile",
     "version": "1.0.0",
@@ -17,19 +18,10 @@
         "monochromeImage": "./upstream/frontend/assets/images/android-icon-monochrome.png",
         "backgroundColor": "#101014"
       },
-      "permissions": [
-        "REQUEST_INSTALL_PACKAGES"
-      ]
+      "permissions": ["REQUEST_INSTALL_PACKAGES"]
     },
-    "plugins": [
-      "expo-router",
-      "expo-audio",
-      "expo-video",
-      "expo-document-picker"
-    ],
-    "experiments": {
-      "typedRoutes": true
-    },
+    "plugins": ["expo-router", "expo-audio", "expo-video", "expo-document-picker"],
+    "experiments": {"typedRoutes": true},
     "icon": "./upstream/frontend/assets/images/icon.png",
     "splash": {
       "image": "./upstream/frontend/assets/images/splash-icon.png",
