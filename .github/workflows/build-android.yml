@@ -27,6 +27,11 @@ jobs:
           touch upstream/frontend/assets/.upstream-checkout-complete
       - name: Install project dependencies
         run: npm install
+      - name: Link EAS project
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+          EXPO_ROUTER_APP_ROOT: upstream/frontend/app
+        run: npx --yes eas-cli@latest init --account davidksnejcs-team --non-interactive
       - name: Start EAS Android APK build
         env:
           EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
