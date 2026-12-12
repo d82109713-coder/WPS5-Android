@@ -11,9 +11,24 @@ const ROOT = path.resolve(__dirname, '..');
 const API = `https://api.github.com/repos/${OWNER}/${REPO}/git/trees/${BRANCH}?recursive=1`;
 const RAW = `https://raw.githubusercontent.com/${OWNER}/${REPO}/${BRANCH}/`;
 
+async function fetchWithRetry(url) {
+  let lastError;
+  for (let attempt = 1; attempt <= 4; attempt++) {
+    try {
+      const response = await fetch(url, { headers: { 'User-Agent': 'WPS5-Android-asset-sync' } });
+      if (response.ok) return response;
+      if (response.status < 500 && response.status !== 429) {
+        throw new Error(`HTTP ${response.status} for ${url}`);
+      }
+      lastError = new Error(`HTTP ${response.status} for ${url}`);
+    } catch (error) { lastError = error; }
+    await new Promise((resolve) => setTimeout(resolve, attempt * 1200));
+  }
+  throw lastError || new Error(`Unable to fetch ${url}`);
+}
+
 async function fetchJson(url) {
-  const response = await fetch(url, { headers: { 'User-Agent': 'WPS5-Android-asset-sync' } });
-  if (!response.ok) throw new Error(`HTTP ${response.status} while fetching ${url}`);
+  const response = await fetchWithRetry(url);
   return response.json();
 }
 
@@ -26,8 +41,7 @@ async function downloadOne(entry) {
     if (stat.size === entry.size && stat.size > 0) return 'cached';
   } catch {}
   const url = RAW + relative.split('/').map(encodeURIComponent).join('/');
-  const response = await fetch(url, { headers: { 'User-Agent': 'WPS5-Android-asset-sync' } });
-  if (!response.ok) throw new Error(`HTTP ${response.status} downloading ${relative}`);
+  const response = await fetchWithRetry(url);
   const buffer = Buffer.from(await response.arrayBuffer());
   if (buffer.length !== entry.size) {
     throw new Error(`Size mismatch for ${relative}: expected ${entry.size}, got ${buffer.length}`);
