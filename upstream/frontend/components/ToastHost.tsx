@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState, useCallback } from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { Image } from 'expo-image';
+import { LinearGradient } from 'expo-linear-gradient';
 import Animated, {
   useSharedValue,
   useAnimatedStyle,
@@ -58,26 +59,13 @@ function ToastItem({ toast, onRemove }: { toast: ToastData; onRemove: (id: strin
     >
       <Animated.View style={animatedStyle}>
       <View style={styles.toast}>
-        <div
-          style={{
-            position: 'absolute',
-            inset: 0,
-            background: `
-                    linear-gradient(
-                      90deg,
-                      rgba(207, 241, 253, 0.14) 0%,
-                      rgba(207, 240, 255, 0.06) 35%,
-                      rgba(255,255,255,0.02) 50%,
-                      rgba(255,255,255,0.00) 65%,
-                      rgba(0, 0, 0, 0) 100%
-                    )
-                  `,
-            pointerEvents: 'none',
-            zIndex: 1,
-            opacity: 1,
-            borderRadius: 8,
-            transition: 'opacity 450ms cubic-bezier(0.22, 1, 0.36, 1)',
-          }}
+        <LinearGradient
+          colors={['rgba(207, 241, 253, 0.14)', 'rgba(207, 240, 255, 0.06)', 'rgba(255,255,255,0.02)', 'rgba(255,255,255,0)', 'rgba(0,0,0,0)']}
+          locations={[0, 0.35, 0.5, 0.65, 1]}
+          start={{ x: 0, y: 0.5 }}
+          end={{ x: 1, y: 0.5 }}
+          pointerEvents="none"
+          style={StyleSheet.absoluteFill}
         />
         {toast.coverImage ? (
           <Image source={toast.coverImage} style={styles.coverImage} contentFit="cover" />
