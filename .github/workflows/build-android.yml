@@ -8,6 +8,10 @@ on:
     paths:
       - '.github/workflows/build-android.yml'
       - 'package.json'
+      - 'app.json'
+      - 'eas.json'
+      - 'scripts/**'
+      - 'upstream/frontend/**'
 
 jobs:
   build:
