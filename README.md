@@ -1,26 +1,37 @@
-# WPS5 Mobile — protótipo Android
+# WPS5 Android
 
-Este é um **protótipo independente** de interface inspirado no projeto WPS5. Não é uma conversão oficial do aplicativo de PC e não inclui os recursos Windows.
+Adaptação independente para Android do projeto WPS5, cuja base original está em https://github.com/angelvc25/WPS5.
 
-## O que já existe
-- Interface horizontal com navegação lateral
-- Abas Início, Biblioteca, Loja demonstrativa e Configurações
-- Cartões de jogos ilustrativos
-- Central de controle demonstrativa
-- Alternadores de som e animações (estado visual)
-- Feedback tátil ao navegar
+O projeto original é licenciado sob **AGPL-3.0**. Esta adaptação deve preservar os avisos de autoria e publicar as modificações sob os termos aplicáveis da licença. Não é um produto oficial nem afiliado à Sony.
 
-## O que ainda não existe
-- Detecção/abertura de jogos Android instalados
-- Integração com Steam, PlayStation Network ou lojas
-- Biblioteca real, capas/metadados online e sincronização
-- Perfil online, troféus, saves e widgets reais
-- Testes em aparelhos físicos
+## Objetivo
 
-## Como gerar APK
-O projeto usa Expo e o perfil `preview` do EAS está configurado para gerar APK. É necessário ter uma conta Expo, autorizar o projeto e iniciar uma compilação EAS a partir de um ambiente com Node.js/EAS CLI.
+Portar o conjunto de recursos do WPS5 para Android, reaproveitando os componentes React Native/Expo e os recursos visuais e sonoros compatíveis. Integrações exclusivas do Windows serão substituídas por equivalentes Android quando tecnicamente possível.
 
-Comando de compilação:
-`eas build --platform android --profile preview`
+A matriz de recursos, dependências e limitações está em [PORTING_MATRIX.md](./PORTING_MATRIX.md).
 
-Este pacote é código-fonte; **não é um APK compilado**. A interface é uma primeira base para continuarmos o desenvolvimento.
+## Ambiente
+
+- Expo SDK 54
+- React Native 0.81
+- React 19
+- EAS Build para gerar APK de teste
+
+## Desenvolvimento
+
+```bash
+npm install
+npx expo start
+```
+
+Para gerar um APK de teste:
+
+```bash
+eas build --platform android --profile preview
+```
+
+## Limites da plataforma
+
+Android não executa arquivos Windows `.exe`. Descoberta ampla de aplicativos, integração com controles, mídia em segundo plano e instalação de APK dependem de APIs/permissões específicas do Android. O instalador do sistema será usado para confirmar instalações.
+
+O tamanho do APK não é critério de paridade: o pacote Android usa runtime e bibliotecas diferentes do instalador Windows. O critério é implementar e testar cada recurso previsto, conforme a matriz.
