@@ -194,6 +194,13 @@ function RootLayoutInner() {
   // después de montar: el primer render coincide con el HTML exportado.
   const [isClient, setIsClient] = useState(false);
   useEffect(() => { setIsClient(true); }, []);
+  // Android uses the static intro logo, so release the profile-selection layer after a brief branded pause.
+  useEffect(() => {
+    if (Platform.OS !== 'web' && showSplash) {
+      const timer = setTimeout(finishSplash, 1200);
+      return () => clearTimeout(timer);
+    }
+  }, [showSplash]);
   // Respaldo: si al montar el usuario activo ya tiene un video de boot asignado
   // pero getLastBootVideoUri no lo encontró (p. ej. porque la DB de Electron no
   // se sincronizó con localStorage en la compilación de producción), usamos el
@@ -232,7 +239,8 @@ function RootLayoutInner() {
   // Splash de arranque: video personalizado del último usuario; si no tiene
   // (o falla), el video por defecto; si este también falla, solo el logo.
   const customBootActive = !!bootVideoUri && !bootVideoFailed;
-  const hasBootVideo = customBootActive || !defaultBootFailed;
+  // The bundled WebM boot movie belongs to the desktop/web shell. On Android, show the existing intro logo instead of creating a native video player during app startup. This avoids a fragile native media initialization before the launcher is visible.
+  const hasBootVideo = Platform.OS === 'web' && (customBootActive || !defaultBootFailed);
   const bootVideoSource = useMemo(
     () => (customBootActive ? { uri: bootVideoUri as string } : DEFAULT_BOOT_VIDEO),
     [customBootActive, bootVideoUri]
