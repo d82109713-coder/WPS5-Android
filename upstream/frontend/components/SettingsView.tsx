@@ -3762,7 +3762,7 @@ const createStyles = (s: ScaleFn) => StyleSheet.create({
 
     height: s(37),
     //maxWidth: 340,
-    position: 'fixed',
+    position: Platform.OS === 'web' ? 'fixed' as any : 'absolute',
     left: s(20),
     bottom: s(20),
     paddingHorizontal: s(22),
