@@ -37,8 +37,8 @@ jobs:
           EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
           EXPO_ROUTER_APP_ROOT: upstream/frontend/app
         run: npx --yes eas-cli@latest init --account davidksnejcs-team --non-interactive
-      - name: Start EAS Android APK build
+      - name: Build Android APK and wait for result
         env:
           EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
           EXPO_ROUTER_APP_ROOT: upstream/frontend/app
-        run: npx --yes eas-cli@latest build --platform android --profile preview --non-interactive --no-wait
+        run: npx --yes eas-cli@latest build --platform android --profile preview --non-interactive
