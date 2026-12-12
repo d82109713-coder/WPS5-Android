@@ -8,7 +8,8 @@
     "android": "EXPO_ROUTER_APP_ROOT=upstream/frontend/app expo start --android",
     "lint": "expo lint",
     "typecheck": "tsc --noEmit",
-    "build:android": "EXPO_ROUTER_APP_ROOT=upstream/frontend/app eas build --platform android --profile preview"
+    "build:android": "EXPO_ROUTER_APP_ROOT=upstream/frontend/app eas build --platform android --profile preview",
+    "postinstall": "node scripts/sync-upstream-assets.js"
   },
   "dependencies": {
     "@expo/vector-icons": "^15.0.3",
