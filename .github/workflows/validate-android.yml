@@ -17,6 +17,8 @@ on:
 jobs:
   validate:
     runs-on: ubuntu-latest
+    env:
+      EXPO_ROUTER_APP_ROOT: upstream/frontend/app
     steps:
       - name: Check out source
         uses: actions/checkout@v4
