@@ -417,7 +417,7 @@ export default function UserSelectScreen({ onUserSelected, inputEnabled = true }
           if (Platform.OS === 'web') {
             localStorage.setItem('console_users', JSON.stringify(newList));
           } else {
-            await AsyncStorage.setItem('console_users', JSON.stringify(newList));
+            AsyncStorage.setItem('console_users', JSON.stringify(newList)).catch(console.error);
           }
           if (Platform.OS === 'web' && (window as any).electronAPI) {
             (window as any).electronAPI.saveUsers(newList);
@@ -573,14 +573,22 @@ export default function UserSelectScreen({ onUserSelected, inputEnabled = true }
           rellenar un contenedor 21:9/32:9 que no comparte el aspect ratio
           original del video; COVER recorta manteniendo proporciones, igual
           que BackgroundVideo.tsx hace en el resto de la app. */}
-      <BackgroundVideo
-        source={require('@/assets/video/particles.webm')}
-        style={StyleSheet.absoluteFillObject}
-        resizeMode={ResizeMode.COVER}
-        shouldPlay
-        isLooping
-        muted
-      />
+      {Platform.OS === 'web' ? (
+        <BackgroundVideo
+          source={require('@/assets/video/particles.webm')}
+          style={StyleSheet.absoluteFillObject}
+          resizeMode={ResizeMode.COVER}
+          shouldPlay
+          isLooping
+          muted
+        />
+      ) : (
+        <Image
+          source={require('@/assets/images/FondoDefault2.jpg')}
+          style={StyleSheet.absoluteFillObject}
+          contentFit="cover"
+        />
+      )}
       <View style={styles.overlay} />
 
       {/* CLOCK */}
