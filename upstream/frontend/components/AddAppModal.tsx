@@ -137,6 +137,7 @@ export const AddAppModal: React.FC<AddAppModalProps> = ({
   const [isSaving, setIsSaving] = useState<boolean>(false);
   const [focusedIndex, setFocusedIndex] = useState<number>(0);
   const [androidPackageName, setAndroidPackageName] = useState<string>('');
+  const [androidAppName, setAndroidAppName] = useState<string>('');
 
   // Edición rápida de nombre del programa
   const [editingPath, setEditingPath] = useState<string | null>(null);
@@ -172,6 +173,7 @@ export const AddAppModal: React.FC<AddAppModalProps> = ({
 
     setSearchQuery('');
     setAndroidPackageName('');
+    setAndroidAppName('');
     setSelectedType('game');
     setSelectedPlatform('PC');
     setRetroSystem('PSP');
@@ -1030,32 +1032,49 @@ export const AddAppModal: React.FC<AddAppModalProps> = ({
           </View>
 
           {Platform.OS === 'android' && (
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 18, paddingBottom: 12 }}>
+            <View style={{ paddingHorizontal: 18, paddingBottom: 12, gap: 8 }}>
               <TextInput
-                value={androidPackageName}
-                onChangeText={setAndroidPackageName}
-                placeholder="Nome do app (ex.: Minecraft)"
+                value={androidAppName}
+                onChangeText={setAndroidAppName}
+                placeholder="Nome que aparece na biblioteca (ex.: Minecraft)"
                 placeholderTextColor="rgba(255,255,255,0.4)"
-                style={[styles.searchInput, { flex: 1, backgroundColor: 'rgba(255,255,255,0.08)', borderRadius: 10, paddingHorizontal: 12 }]}
+                style={[styles.searchInput, { backgroundColor: 'rgba(255,255,255,0.08)', borderRadius: 10, paddingHorizontal: 12 }]}
               />
-              <TouchableOpacity
-                onPress={() => {
-                  const packageName = androidPackageName.trim();
-                  if (!/^[a-zA-Z0-9_]+(\.[a-zA-Z0-9_]+)+$/.test(packageName)) {
-                    toastService.show('Informe um ID de pacote Android válido.');
-                    return;
-                  }
-                  if (programs.some((item) => item.path === packageName)) {
-                    toastService.show('Esse pacote já está na lista.');
-                    return;
-                  }
-                  setPrograms((prev) => [{ name: packageName.split('.').pop() || packageName, path: packageName, location: packageName, checked: true, isCustom: true }, ...prev]);
-                  setAndroidPackageName('');
-                }}
-                style={{ padding: 12, borderRadius: 10, backgroundColor: '#2459A6' }}
-              >
-                <Ionicons name="add" size={20} color="#FFF" />
-              </TouchableOpacity>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+                <TextInput
+                  value={androidPackageName}
+                  onChangeText={setAndroidPackageName}
+                  autoCapitalize="none"
+                  autoCorrect={false}
+                  placeholder="ID do pacote (ex.: com.mojang.minecraftpe)"
+                  placeholderTextColor="rgba(255,255,255,0.4)"
+                  style={[styles.searchInput, { flex: 1, backgroundColor: 'rgba(255,255,255,0.08)', borderRadius: 10, paddingHorizontal: 12 }]}
+                />
+                <TouchableOpacity
+                  onPress={() => {
+                    const packageName = androidPackageName.trim();
+                    const appName = androidAppName.trim();
+                    if (!appName) {
+                      toastService.show('Digite o nome do app.');
+                      return;
+                    }
+                    if (!/^[a-zA-Z0-9_]+(\\.[a-zA-Z0-9_]+)+$/.test(packageName)) {
+                      toastService.show('Informe um ID de pacote Android válido.');
+                      return;
+                    }
+                    if (programs.some((item) => item.path === packageName)) {
+                      toastService.show('Esse pacote já está na lista.');
+                      return;
+                    }
+                    setPrograms((prev) => [{ name: appName, path: packageName, location: packageName, checked: true, isCustom: true }, ...prev]);
+                    setAndroidPackageName('');
+                    setAndroidAppName('');
+                  }}
+                  style={{ padding: 12, borderRadius: 10, backgroundColor: '#2459A6' }}
+                >
+                  <Ionicons name="add" size={20} color="#FFF" />
+                </TouchableOpacity>
+              </View>
             </View>
           )}
           {Platform.OS === 'android' && (
