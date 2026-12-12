@@ -260,6 +260,8 @@ function RootLayoutInner() {
     if (!activeUser) { setHomeReady(false); resetLauncherSettled(); return; }
     let finished = false;
     let revealTimer: ReturnType<typeof setTimeout>;
+    let safety: ReturnType<typeof setTimeout>;
+    const isWeb = Platform.OS === 'web' && typeof window !== 'undefined';
     const done = () => {
       if (finished) return;
       finished = true;
@@ -271,10 +273,15 @@ function RootLayoutInner() {
         setTimeout(() => { /* toast de bienvenida, igual que antes */ }, 500);
       }, 900);
     };
-    window.addEventListener('wps5-home-ready', done, { once: true });
-    const safety = setTimeout(done, 8000);
+    if (isWeb) {
+      window.addEventListener('wps5-home-ready', done, { once: true });
+      safety = setTimeout(done, 8000);
+    } else {
+      // En Android no existe el evento del shell Electron: continuar sin esperarlo.
+      safety = setTimeout(done, 0);
+    }
     return () => {
-      window.removeEventListener('wps5-home-ready', done);
+      if (isWeb) window.removeEventListener('wps5-home-ready', done);
       clearTimeout(safety);
       clearTimeout(revealTimer);
     };
@@ -293,7 +300,7 @@ function RootLayoutInner() {
   const finishSplash = () => {
     if (splashFinishedRef.current) return;
     splashFinishedRef.current = true;
-    if (typeof window !== 'undefined') {
+    if (Platform.OS === 'web' && typeof window !== 'undefined') {
       (window as any).WPS5_SPLASH_DONE = true;
       window.dispatchEvent(new CustomEvent('wps5-splash-done'));
     }
