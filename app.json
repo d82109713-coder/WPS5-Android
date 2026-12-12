@@ -16,7 +16,10 @@
         "backgroundImage": "./upstream/frontend/assets/images/android-icon-background.png",
         "monochromeImage": "./upstream/frontend/assets/images/android-icon-monochrome.png",
         "backgroundColor": "#101014"
-      }
+      },
+      "permissions": [
+        "REQUEST_INSTALL_PACKAGES"
+      ]
     },
     "plugins": [
       "expo-router",
