@@ -3,7 +3,8 @@ import { RETRO_SYSTEMS } from '@/constants/platforms';
 import { soundService } from '@/services/soundService';
 import { fetchSteamGridData } from '@/services/steamGridService';
 import { toastService } from '@/services/toastService';
-import { saveAndroidLibraryApp } from '@/services/androidAppService';
+import { saveAndroidLibraryApp, installAndroidApk, openUnknownSourcesSettings } from '@/services/androidAppService';
+import * as DocumentPicker from 'expo-document-picker';
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import { Image } from 'expo-image';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
@@ -423,6 +424,25 @@ export const AddAppModal: React.FC<AddAppModalProps> = ({
     }
 
     return metadata;
+  };
+
+  const handleInstallApk = async () => {
+    try {
+      const picked = await DocumentPicker.getDocumentAsync({
+        type: 'application/vnd.android.package-archive',
+        copyToCacheDirectory: true,
+        multiple: false,
+      });
+      if (picked.canceled || !picked.assets?.[0]?.uri) return;
+      const launched = await installAndroidApk(picked.assets[0].uri);
+      if (!launched) {
+        await openUnknownSourcesSettings();
+        toastService.show('Permita instalar apps desta fonte nas configurações do Android e tente novamente.');
+      }
+    } catch (error) {
+      console.warn('[AddAppModal] APK install handoff failed:', error);
+      toastService.show('Não foi possível abrir o instalador do Android.');
+    }
   };
 
   // Guardar programas seleccionados
@@ -1037,6 +1057,15 @@ export const AddAppModal: React.FC<AddAppModalProps> = ({
                 <Ionicons name="add" size={20} color="#FFF" />
               </TouchableOpacity>
             </View>
+          )}
+          {Platform.OS === 'android' && (
+            <TouchableOpacity
+              onPress={handleInstallApk}
+              style={{ marginHorizontal: 18, marginBottom: 12, padding: 13, borderRadius: 10, backgroundColor: 'rgba(36,89,166,0.28)', flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 9 }}
+            >
+              <Ionicons name="download-outline" size={19} color="#FFF" />
+              <Text style={{ color: '#FFF', fontWeight: '600' }}>Instalar arquivo APK</Text>
+            </TouchableOpacity>
           )}
           {/* SEARCH INPUT */}
           <View style={styles.searchContainer}>
