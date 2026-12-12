@@ -1,6 +1,5 @@
 import { useEffect } from 'react';
 import { ViewStyle } from 'react-native';
-import { useVideoPlayer, VideoView } from 'expo-video';
 
 export const ResizeMode = {
   CONTAIN: 'contain',
@@ -37,6 +36,8 @@ export function Video({
   onError,
   onEnd,
 }: AppVideoProps) {
+  // Load the native media module only when a video is actually rendered. The Android launcher startup uses a static intro image and should not initialize the media player just by importing the root layout.
+  const { useVideoPlayer, VideoView } = require('expo-video') as typeof import('expo-video');
   const player = useVideoPlayer(source, (instance) => {
     instance.loop = isLooping;
     instance.muted = isMuted;
