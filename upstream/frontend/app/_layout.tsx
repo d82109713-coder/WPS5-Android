@@ -1,3 +1,4 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { markLauncherRevealed, resetLauncherSettled } from '@/hooks/useLauncherSettled';
 import { DarkTheme, DefaultTheme, ThemeProvider } from '@react-navigation/native';
 import { useFonts } from 'expo-font';
@@ -540,16 +541,25 @@ function RootLayoutInner() {
           ? { ...prevUser?.settings, ...updates.settings }
           : prevUser?.settings,
       };
-      const savedUsers = localStorage.getItem('console_users');
-      if (savedUsers) {
-        const usersList: UserProfile[] = JSON.parse(savedUsers);
-        const updatedList = usersList.map(u => u.id === newUser.id ? newUser : u);
-        localStorage.setItem('console_users', JSON.stringify(updatedList));
-        if ((window as any).electronAPI) {
-          (window as any).electronAPI.saveUsers(updatedList).catch(console.error);
+      if (Platform.OS === 'web') {
+        const savedUsers = localStorage.getItem('console_users');
+        if (savedUsers) {
+          const usersList: UserProfile[] = JSON.parse(savedUsers);
+          const updatedList = usersList.map(u => u.id === newUser.id ? newUser : u);
+          localStorage.setItem('console_users', JSON.stringify(updatedList));
+          if (typeof window !== 'undefined' && (window as any).electronAPI) {
+            (window as any).electronAPI.saveUsers(updatedList).catch(console.error);
+          }
         }
+      } else {
+        AsyncStorage.getItem('console_users').then(savedUsers => {
+          if (!savedUsers) return;
+          const usersList: UserProfile[] = JSON.parse(savedUsers);
+          const updatedList = usersList.map(u => u.id === newUser.id ? newUser : u);
+          return AsyncStorage.setItem('console_users', JSON.stringify(updatedList));
+        }).catch(console.error);
       }
-      if (updates.settings && (window as any).electronAPI?.setOverlaySettings) {
+      if (Platform.OS === 'web' && updates.settings && typeof window !== 'undefined' && (window as any).electronAPI?.setOverlaySettings) {
         (window as any).electronAPI.setOverlaySettings({
           enabled: newUser.settings?.overlayEnabled !== false,
           combo: newUser.settings?.overlayCombo || 'SELECT_START',
@@ -592,7 +602,7 @@ function RootLayoutInner() {
     if (isLanguage(user.settings?.language)) {
       setLanguage(user.settings.language);
     }
-    if ((window as any).electronAPI?.setOverlaySettings) {
+    if (Platform.OS === 'web' && typeof window !== 'undefined' && (window as any).electronAPI?.setOverlaySettings) {
       (window as any).electronAPI.setOverlaySettings({
         enabled: user.settings?.overlayEnabled !== false,
         combo: user.settings?.overlayCombo || 'SELECT_START',
