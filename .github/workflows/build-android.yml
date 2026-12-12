@@ -33,6 +33,8 @@ jobs:
 
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
+n        with:
+          packages: platform-tools
 
       - name: Restore pinned upstream assets
         run: |
