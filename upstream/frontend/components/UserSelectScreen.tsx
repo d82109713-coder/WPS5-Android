@@ -233,7 +233,9 @@ export default function UserSelectScreen({ onUserSelected, inputEnabled = true }
         }
       }
 
-      const saved = localStorage.getItem('console_users');
+      const saved = Platform.OS === 'web'
+        ? localStorage.getItem('console_users')
+        : await AsyncStorage.getItem('console_users');
       if (saved) {
         const parsed = JSON.parse(saved);
         setUsers(parsed);
@@ -279,13 +281,17 @@ export default function UserSelectScreen({ onUserSelected, inputEnabled = true }
     const newList = users.filter(u => u.id !== userId);
 
     setUsers(newList);
-    localStorage.setItem('console_users', JSON.stringify(newList));
+    if (Platform.OS === 'web') {
+      localStorage.setItem('console_users', JSON.stringify(newList));
+    } else {
+      AsyncStorage.setItem('console_users', JSON.stringify(newList)).catch(console.error);
+    }
     if (Platform.OS === 'web' && (window as any).electronAPI) {
       (window as any).electronAPI.saveUsers(newList).catch?.(console.error);
     }
     // Si era el último perfil usado, olvidarlo para que el splash de arranque
     // no intente leer un perfil que ya no existe.
-    if (localStorage.getItem('console_last_user_id') === userId) {
+    if (Platform.OS === 'web' && localStorage.getItem('console_last_user_id') === userId) {
       localStorage.removeItem('console_last_user_id');
     }
 
@@ -408,7 +414,11 @@ export default function UserSelectScreen({ onUserSelected, inputEnabled = true }
           };
           const newList = [...users, newUser];
           setUsers(newList);
-          localStorage.setItem('console_users', JSON.stringify(newList));
+          if (Platform.OS === 'web') {
+            localStorage.setItem('console_users', JSON.stringify(newList));
+          } else {
+            await AsyncStorage.setItem('console_users', JSON.stringify(newList));
+          }
           if (Platform.OS === 'web' && (window as any).electronAPI) {
             (window as any).electronAPI.saveUsers(newList);
           }
