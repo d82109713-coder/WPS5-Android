@@ -129,7 +129,7 @@ const OVERLAY_CSS_TRANSPARENT = `
 export default function RootLayout() {
   // Fuentes bloqueantes: solo las que se usan siempre (incluye las de iconos,
   // para que no aparezcan vacíos y luego "de golpe").
-  const [fontsLoaded] = useFonts({
+  const [fontsLoaded, fontError] = useFonts({
     ...Ionicons.font,
     ...MaterialCommunityIcons.font,
     PSIcons: require('../assets/fonts/PSIcons.ttf'),
@@ -153,8 +153,15 @@ export default function RootLayout() {
     SSTRgIt: require('../assets/fonts/sst/SSTRgIt.ttf'),
   });
 
-  if (!fontsLoaded) {
-    return <View style={{ flex: 1, backgroundColor: 'transparent' }} />;
+  useEffect(() => {
+    if (fontError) {
+      // A missing/corrupt font must not prevent Android from opening the launcher.
+      console.error('[WPS5 startup] Font loading failed; continuing with system fallback fonts.', fontError);
+    }
+  }, [fontError]);
+
+  if (!fontsLoaded && !fontError) {
+    return <View style={{ flex: 1, backgroundColor: '#101014' }} />;
   }
 
   return (
