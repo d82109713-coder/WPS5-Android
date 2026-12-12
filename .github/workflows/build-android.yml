@@ -7,6 +7,7 @@ on:
       - android-adaptation
     paths:
       - '.github/workflows/build-android.yml'
+      - 'package.json'
 
 jobs:
   build:
