@@ -9,6 +9,7 @@ This branch preserves the upstream WPS5 source under `upstream/frontend/` while 
 - Original app icon, adaptive icon, and splash assets are configured.
 - An Android-specific library persistence service stores package-based app entries in AsyncStorage; the Add App screen can accept an Android package ID.
 - The launcher has an Android intent path for opening an app by package ID.
+- The Add App screen can hand a user-selected APK file to Android's package installer; Android's per-source permission still requires user approval.
 - A CI workflow now checks Expo configuration and TypeScript after dependency installation.
 - The root dependency set intentionally excludes Windows/Electron-only packages such as `node-hid`, `win-media-control`, and `windows-media-sessions`.
 - Android package ID: `com.david.wps5mobile`.
