@@ -60,3 +60,33 @@ export async function openAndroidAppSettings(packageName: string): Promise<boole
     return true;
   } catch { return false; }
 }
+
+/**
+ * Hands a user-selected APK URI to Android's native package installer.
+ * Android may first require the user to allow installs from this app in Settings.
+ */
+export async function installAndroidApk(uri: string): Promise<boolean> {
+  if (Platform.OS !== 'android' || !uri.trim()) return false;
+  try {
+    await IntentLauncher.startActivityAsync('android.intent.action.INSTALL_PACKAGE', {
+      data: uri,
+      type: 'application/vnd.android.package-archive',
+      flags: 1,
+    });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export async function openUnknownSourcesSettings(): Promise<boolean> {
+  if (Platform.OS !== 'android') return false;
+  try {
+    await IntentLauncher.startActivityAsync('android.settings.MANAGE_UNKNOWN_APP_SOURCES', {
+      data: 'package:com.david.wps5mobile',
+    });
+    return true;
+  } catch {
+    return false;
+  }
+}
