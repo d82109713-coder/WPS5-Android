@@ -1,0 +1,25 @@
+{
+  "expo": {
+    "name": "WPS5 Mobile",
+    "slug": "wps5-mobile",
+    "version": "1.0.0",
+    "orientation": "landscape",
+    "scheme": "wps5mobile",
+    "userInterfaceStyle": "dark",
+    "newArchEnabled": true,
+    "android": {
+      "package": "com.david.wps5mobile",
+      "edgeToEdgeEnabled": true,
+      "softwareKeyboardLayoutMode": "pan"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-audio",
+      "expo-video",
+      "expo-document-picker"
+    ],
+    "experiments": {
+      "typedRoutes": true
+    }
+  }
+}
