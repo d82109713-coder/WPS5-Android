@@ -3,6 +3,7 @@ import { RETRO_SYSTEMS } from '@/constants/platforms';
 import { soundService } from '@/services/soundService';
 import { fetchSteamGridData } from '@/services/steamGridService';
 import { toastService } from '@/services/toastService';
+import { saveAndroidLibraryApp } from '@/services/androidAppService';
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import { Image } from 'expo-image';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
@@ -134,6 +135,7 @@ export const AddAppModal: React.FC<AddAppModalProps> = ({
   const [retroSystem, setRetroSystem] = useState<string>('PSP');
   const [isSaving, setIsSaving] = useState<boolean>(false);
   const [focusedIndex, setFocusedIndex] = useState<number>(0);
+  const [androidPackageName, setAndroidPackageName] = useState<string>('');
 
   // Edición rápida de nombre del programa
   const [editingPath, setEditingPath] = useState<string | null>(null);
@@ -168,6 +170,7 @@ export const AddAppModal: React.FC<AddAppModalProps> = ({
     if (!visible) return;
 
     setSearchQuery('');
+    setAndroidPackageName('');
     setSelectedType('game');
     setSelectedPlatform('PC');
     setRetroSystem('PSP');
@@ -446,6 +449,7 @@ export const AddAppModal: React.FC<AddAppModalProps> = ({
         let appToSave: any = {
           title: prog.name,
           path: prog.path,
+          packageName: Platform.OS === 'android' ? prog.path : undefined,
           type: selectedType,
           platform: selectedType === 'game'
             ? (selectedPlatform === 'Xbox' || prog.source === 'xbox' ? 'Xbox' : (selectedPlatform === 'Retro' ? 'Retro' : selectedPlatform))
@@ -470,7 +474,10 @@ export const AddAppModal: React.FC<AddAppModalProps> = ({
           if (meta.releaseDate) appToSave.releaseDate = meta.releaseDate;
         }
 
-        if ((window as any).electronAPI?.saveApp) {
+        if (Platform.OS === 'android') {
+          await saveAndroidLibraryApp({ ...appToSave, packageName: prog.path, platform: 'Android' });
+          addedCount++;
+        } else if ((window as any).electronAPI?.saveApp) {
           await (window as any).electronAPI.saveApp(appToSave);
           addedCount++;
         }
@@ -1002,6 +1009,35 @@ export const AddAppModal: React.FC<AddAppModalProps> = ({
             </TouchableOpacity>
           </View>
 
+          {Platform.OS === 'android' && (
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 18, paddingBottom: 12 }}>
+              <TextInput
+                value={androidPackageName}
+                onChangeText={setAndroidPackageName}
+                placeholder="Nome do app (ex.: Minecraft)"
+                placeholderTextColor="rgba(255,255,255,0.4)"
+                style={[styles.searchInput, { flex: 1, backgroundColor: 'rgba(255,255,255,0.08)', borderRadius: 10, paddingHorizontal: 12 }]}
+              />
+              <TouchableOpacity
+                onPress={() => {
+                  const packageName = androidPackageName.trim();
+                  if (!/^[a-zA-Z0-9_]+(\.[a-zA-Z0-9_]+)+$/.test(packageName)) {
+                    toastService.show('Informe um ID de pacote Android válido.');
+                    return;
+                  }
+                  if (programs.some((item) => item.path === packageName)) {
+                    toastService.show('Esse pacote já está na lista.');
+                    return;
+                  }
+                  setPrograms((prev) => [{ name: packageName.split('.').pop() || packageName, path: packageName, location: packageName, checked: true, isCustom: true }, ...prev]);
+                  setAndroidPackageName('');
+                }}
+                style={{ padding: 12, borderRadius: 10, backgroundColor: '#2459A6' }}
+              >
+                <Ionicons name="add" size={20} color="#FFF" />
+              </TouchableOpacity>
+            </View>
+          )}
           {/* SEARCH INPUT */}
           <View style={styles.searchContainer}>
             <View style={styles.searchInputWrap}>
