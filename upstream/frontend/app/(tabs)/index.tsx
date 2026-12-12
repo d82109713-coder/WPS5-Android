@@ -1677,6 +1677,7 @@ export default function ConsoleHome() {
       }
     };
 
+    if (Platform.OS !== 'web' || typeof window === 'undefined') return;
     window.addEventListener('keydown', handleSubmenuKey, true);
     return () => window.removeEventListener('keydown', handleSubmenuKey, true);
   }, [isContextMenuOpen, contextMenuSubmenuMode, contextMenuSubmenuFocusIndex, collections, contextMenuTargetItem, addGameToCollection]);
@@ -2197,14 +2198,16 @@ export default function ConsoleHome() {
   const handleApplyHomeBg = (uri: string) => {
     setVisualTheme('none');
     setHomeBackground({ uri });
-    localStorage.setItem('home_background', uri);
+    if (Platform.OS === 'web') localStorage.setItem('home_background', uri);
     if (slideshowAlbumName) {
       setSlideshowAlbumName(null);
       setSlideshowImages([]);
       setCurrentSlideIndex(0);
-      localStorage.removeItem('slideshow_album');
-      localStorage.setItem('slideshow_duration', slideshowDuration);
-      localStorage.setItem('slideshow_transition', slideshowTransition);
+      if (Platform.OS === 'web') {
+        localStorage.removeItem('slideshow_album');
+        localStorage.setItem('slideshow_duration', slideshowDuration);
+        localStorage.setItem('slideshow_transition', slideshowTransition);
+      }
     }
   };
 
