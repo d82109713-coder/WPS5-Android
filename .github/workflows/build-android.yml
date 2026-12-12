@@ -18,7 +18,14 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Install project dependencies and restore assets
+      - name: Restore pinned upstream assets without GitHub API
+        run: |
+          git clone --filter=blob:none https://github.com/angelvc25/WPS5.git /tmp/WPS5-upstream
+          git -C /tmp/WPS5-upstream checkout 203074bd43e1b153c9c22ff0b1a89d8a1b1d0e3c
+          mkdir -p upstream/frontend
+          cp -a /tmp/WPS5-upstream/frontend/assets upstream/frontend/
+          touch upstream/frontend/assets/.upstream-checkout-complete
+      - name: Install project dependencies
         run: npm install
       - name: Start EAS Android APK build
         env:
