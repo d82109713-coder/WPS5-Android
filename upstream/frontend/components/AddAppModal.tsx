@@ -1058,7 +1058,7 @@ export const AddAppModal: React.FC<AddAppModalProps> = ({
                       toastService.show('Digite o nome do app.');
                       return;
                     }
-                    if (!/^[a-zA-Z0-9_]+(\\.[a-zA-Z0-9_]+)+$/.test(packageName)) {
+                    if (!/^[a-zA-Z0-9_]+(\.[a-zA-Z0-9_]+)+$/.test(packageName)) {
                       toastService.show('Informe um ID de pacote Android válido.');
                       return;
                     }
