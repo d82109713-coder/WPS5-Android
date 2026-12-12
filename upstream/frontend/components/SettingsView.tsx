@@ -2,6 +2,7 @@ import { PSIcons } from '@/constants/psIcons';
 import { useTranslation } from '@/contexts/LanguageContext';
 import { LANGUAGE_OPTIONS, Language } from '@/i18n/translations';
 import { soundService } from '@/services/soundService';
+import { pickAndInstallAndroidApk } from '@/services/androidInstallService';
 import { Ionicons } from '@expo/vector-icons';
 import { Image } from 'expo-image';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
@@ -1514,6 +1515,20 @@ export default function SettingsView({
         icon: 'person-circle-outline' as const,
         onPress: () => navigateToScreen('users_and_accounts'),
       },
+      ...(Platform.OS === 'android' ? [{
+        id: 'install_apk',
+        title: 'Install APK',
+        icon: 'download-outline' as const,
+        onPress: async () => {
+          soundService.playActivation?.();
+          const result = await pickAndInstallAndroidApk();
+          if (result.ok) {
+            toastService.show('Instalador do Android aberto. Confirme a instalação na tela do sistema.');
+          } else if (result.reason !== 'cancelled') {
+            toastService.show('Não foi possível iniciar a instalação do APK.');
+          }
+        },
+      }] : []),
       {
         id: 'emulation',
         title: t('emu.title'),
