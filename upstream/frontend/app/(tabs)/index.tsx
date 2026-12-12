@@ -21,6 +21,7 @@ import { resolveGameScreenshots, SteamMediaItem } from '@/services/steamMediaSer
 import { fetchSteamNewsByName, SteamNewsItem } from '@/services/steamNewsService';
 import { fetchSteamGameAchievements } from '@/services/steamUserService';
 import { toastService } from '@/services/toastService';
+import { launchAndroidApp } from '@/services/androidAppService';
 import { Ionicons } from '@expo/vector-icons';
 import { BlurView } from 'expo-blur';
 import { Image } from 'expo-image';
@@ -1901,8 +1902,34 @@ export default function ConsoleHome() {
       });
       return;
     }
+    if (Platform.OS === 'android') {
+      setDetailVisible(false);
+      libraryGridRef.current?.closeDetail();
+      setIsLibraryDetailVisible(false);
+      doFadeThenLaunch(() => {
+        void launchAndroidApp(launchPath).then((result) => {
+          soundService.stopBackground();
+          if (result.ok) {
+            setFocusArea('main_carousel');
+            setFavoritesVisible(false);
+            setRandomSelectorVisible(false);
+            setTimeout(() => {
+              setIsLaunching(false);
+              setLaunchingItem(null);
+              launchFadeToBlack.value = 0;
+            }, 900);
+          } else {
+            setIsLaunching(false);
+            setLaunchingItem(null);
+            launchFadeToBlack.value = 0;
+            toastService.show('Não foi possível abrir esse app. Confira o ID do pacote.');
+          }
+        });
+      }, 700, 300);
+      return;
+    }
     if (Platform.OS === 'web' && (window as any).electronAPI) {
-      // Cerrar cualquier detalle abierto (carrusel o librer?a) para que al
+      // Cerrar cualquier detalle aberto (carrusel o librer?a) para que al
       // volver del juego ning?n modal ni flag atrape el teclado.
       setDetailVisible(false);
       libraryGridRef.current?.closeDetail();
