@@ -15,7 +15,7 @@ The original project is licensed under **GNU Affero General Public License v3.0 
 
 ## Current status
 
-**Work in progress — not APK-ready.** The upstream UI and services are being integrated incrementally. The Android port still needs the full binary asset set, replacement of Electron IPC features, Android-native app discovery and APK installation, dependency/type checks, and a successful device build/install test. Windows `.exe` games cannot run natively on Android.
+**Work in progress — not APK-ready.** The upstream UI and services are being integrated incrementally. The Android port still needs replacement of many Electron IPC features, broader Android-native app discovery, dependency/type checks, and a successful device build/install test. Original binary assets are configured to download automatically during dependency installation, but that path has not yet passed CI. Windows `.exe` games cannot run natively on Android.
 
 See [PORTING_MATRIX.md](./PORTING_MATRIX.md) for readiness criteria and remaining work.
 
