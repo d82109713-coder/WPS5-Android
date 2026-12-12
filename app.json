@@ -7,7 +7,7 @@
     "orientation": "landscape",
     "scheme": "wps5mobile",
     "userInterfaceStyle": "dark",
-    "newArchEnabled": false,
+    "newArchEnabled": true,
     "android": {
       "package": "com.david.wps5mobile",
       "edgeToEdgeEnabled": true,
