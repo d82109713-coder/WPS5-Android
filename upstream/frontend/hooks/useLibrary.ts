@@ -11,6 +11,7 @@ import { toastService } from '@/services/toastService';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Platform } from 'react-native';
 import type { SteamDownloadItem } from './useSteamDownloads';
+import { getAndroidLibraryApps } from '@/services/androidAppService';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Tipos auxiliares
@@ -476,6 +477,46 @@ export function useLibrary({
 
     // ── Función: cargar apps desde Electron IPC ───────────────────────────────
     const loadApps = useCallback(() => {
+        if (Platform.OS === 'android') {
+            void (async () => {
+                try {
+                    const stored = await getAndroidLibraryApps();
+                    const formatAndroidApp = (app: any): ConsoleItem => ({
+                        id: app.id,
+                        title: app.title,
+                        time: app.type === 'game' ? (app.platform || t('cc.typeGame')) : (app.type === 'web' ? 'Web App' : 'Media'),
+                        path: app.packageName || app.path,
+                        image: app.image ? { uri: app.image } : require('@/assets/images/Home.gif'),
+                        backgroundImage: app.backgroundImage ? { uri: app.backgroundImage } : require('@/assets/images/FondoDefault2.jpg'),
+                        logo: app.logo ? { uri: app.logo } : undefined,
+                        description: app.description || '',
+                        rating: app.rating,
+                        publisher: app.publisher,
+                        genres: app.genres,
+                        releaseDate: app.releaseDate,
+                        isFavorite: app.isFavorite,
+                        lastPlayed: app.lastPlayed,
+                        playtimeMinutes: Number(app.playtimeMinutes || 0),
+                        playtime_forever: Number(app.playtime_forever || app.playtimeMinutes || 0),
+                        type: app.type,
+                        platform: app.platform || 'Android',
+                    });
+                    const gamesList = stored.filter((app) => app.type === 'game').map(formatAndroidApp);
+                    const mediaList = stored.filter((app) => app.type !== 'game').map(formatAndroidApp);
+                    const initialGames = getInitialGames(t, activeUser?.settings?.storeSource || getPersistedStoreSource());
+                    const baseItems = ['5', '1', 'last_played', '3', '4'].map(id => initialGames.find(item => item.id === id)).filter(Boolean) as ConsoleItem[];
+                    setGames([...baseItems, ...gamesList]);
+                    setMedia([...getInitialMedia(t).filter(item => !mediaList.some(app => app.id === item.id)), ...mediaList]);
+                    setLastPlayedGame(null);
+                    markOnlineLibraryLoaded();
+                } catch (error) {
+                    console.warn('[loadApps] Android library load failed:', error);
+                } finally {
+                    setAppsLoaded(true);
+                }
+            })();
+            return;
+        }
         if (Platform.OS === 'web' && (window as any).electronAPI) {
             (window as any).electronAPI.getApps().then((data: any) => {
                 // Convierte una ruta o URL guardada al formato { uri } de expo-image.
